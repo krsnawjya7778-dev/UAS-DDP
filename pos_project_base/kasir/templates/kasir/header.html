@@ -1,0 +1,42 @@
+<nav class="navbar navbar-expand-lg navbar-dark bg-danger py-3 border-bottom border-dark shadow-sm">
+  <div class="container">
+    <a class="navbar-brand fw-bolder fs-3" href="{% url 'index' %}" style="letter-spacing: -1.5px;">
+      🔥 MUNCH<span class="text-warning">BOX</span>
+    </a>
+    
+    <button class="navbar-toggler border-0" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+      <span class="navbar-toggler-icon"></span>
+    </button>
+    
+    <div class="collapse navbar-collapse" id="navbarNav">
+      <ul class="navbar-nav ms-auto align-items-center">
+        <li class="nav-item">
+          <a class="nav-link {% if request.resolver_match.url_name == 'index' %}active{% endif %} fw-bold px-3" href="{% url 'index' %}">ORDER NOW</a>
+        </li>
+        <li class="nav-item">
+          <a class="nav-link {% if request.resolver_match.url_name == 'laporan' %}active{% endif %} fw-bold px-3" href="{% url 'laporan' %}">MONEY FLOW</a>
+        </li>
+        <li class="nav-item">
+          <a class="nav-link {% if request.resolver_match.url_name == 'about' %}active{% endif %} fw-bold px-3" href="{% url 'about' %}">THE CREW</a>
+        </li>
+
+        <li class="nav-item ms-lg-3">
+          {% if user.is_authenticated %}
+            <div class="d-flex align-items-center gap-2">
+              <span class="badge bg-dark text-warning p-2 px-3 border border-warning" style="font-size: 0.8rem;">
+                <i class="fas fa-user-shield me-1"></i> {{ user.username|upper }} MODE
+              </span>
+              <a href="{% url 'logout' %}" class="btn btn-outline-light btn-sm fw-bold border-2" style="font-size: 10px;">
+                LOGOUT
+              </a>
+            </div>
+          {% else %}
+            <a href="{% url 'login' %}" class="btn btn-warning fw-bold px-4 border border-dark shadow-sm text-dark">
+              STAFF LOGIN
+            </a>
+          {% endif %}
+        </li>
+      </ul>
+    </div>
+  </div>
+</nav>

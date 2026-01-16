@@ -1,0 +1,186 @@
+{% extends 'kasir/base.html' %} 
+{% load static %} 
+{% block content %}
+<style>
+  /* 1. Header & Typography */
+  .menu-header {
+    padding: 40px 0;
+    border-bottom: 2px solid #f8f9fa;
+    margin-bottom: 40px;
+  }
+
+  .menu-title {
+    font-size: 2.5rem;
+    font-weight: 800;
+    color: #2d3436;
+    letter-spacing: -1px;
+  }
+
+  /* 2. Card Styling */
+  .card-menu {
+    border-radius: 20px;
+    transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+    border: 1px solid rgba(0, 0, 0, 0.05) !important;
+    overflow: hidden;
+  }
+
+  .card-menu:hover {
+    transform: translateY(-10px);
+    box-shadow: 0 20px 30px rgba(0, 0, 0, 0.1) !important;
+  }
+
+  /* 3. Image Effects */
+  .img-container {
+    position: relative;
+    height: 200px;
+    overflow: hidden;
+    background: #f1f2f6;
+  }
+
+  .menu-img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transition: transform 0.6s ease;
+  }
+
+  .card-menu:hover .menu-img {
+    transform: scale(1.15);
+  }
+
+  /* 4. Price & Badge */
+  .price-badge {
+    position: absolute;
+    top: 15px;
+    right: 15px;
+    background: rgba(255, 255, 255, 0.9);
+    backdrop-filter: blur(5px);
+    padding: 5px 15px;
+    border-radius: 50px;
+    font-weight: 800;
+    color: #27ae60;
+    box-shadow: 0 4px 10px rgba(0, 0, 0, 0.05);
+    z-index: 10;
+  }
+
+  /* 5. Input Styling */
+  .qty-input {
+    border-radius: 12px !important;
+    border: 2px solid #edf2f7 !important;
+    padding: 8px !important;
+    font-weight: 700;
+    transition: all 0.3s;
+  }
+
+  /* 6. Checkout Button Style */
+  .btn-checkout {
+    background: linear-gradient(135deg, #2ecc71 0%, #27ae60 100%);
+    border: none;
+    border-radius: 15px;
+    padding: 15px 40px;
+    font-size: 1.1rem;
+    transition: all 0.3s;
+    cursor: pointer;
+    display: inline-block;
+    text-decoration: none;
+  }
+
+  /* --- MODAL CSS (STRICTLY NO JS) --- */
+  #confirm-toggle, #success-toggle { display: none; }
+  
+  .munch-overlay {
+    position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+    background: rgba(0,0,0,0.85); z-index: 10000;
+    display: none; align-items: center; justify-content: center;
+  }
+
+  .munch-box {
+    background: white; border: 5px solid #212529; padding: 40px;
+    max-width: 450px; width: 90%; text-align: center;
+    box-shadow: 15px 15px 0px #ffc107;
+  }
+
+  #confirm-toggle:checked ~ .confirm-overlay { display: flex; }
+  #success-toggle:checked ~ .success-overlay { display: none; }
+
+  .btn-modal-munch {
+    border: 3px solid #212529; border-radius: 0; font-weight: 900;
+    padding: 12px 25px; text-transform: uppercase; text-decoration: none;
+    display: inline-block; cursor: pointer;
+  }
+</style>
+
+<div class="container py-2">
+  <div class="menu-header text-center">
+    <h2 class="menu-title">
+      <i class="bi bi-stars text-warning"></i> Explor Menu Kami
+    </h2>
+    <p class="text-muted lead">Temukan rasa yang tak terlupakan di setiap gigitan</p>
+  </div>
+
+  {% if messages %}
+    <input type="checkbox" id="success-toggle">
+    <div class="munch-overlay success-overlay" style="display: flex;">
+        <div class="munch-box" style="border-color: #27ae60; box-shadow: 15px 15px 0px #212529;">
+            <div class="mb-3"><i class="bi bi-check-circle-fill text-success" style="font-size: 4rem;"></i></div>
+            <h1 style="font-weight: 900;">MANTAP!</h1>
+            {% for message in messages %}<p class="fw-bold text-muted mb-4">{{ message }}</p>{% endfor %}
+            <a href="/" class="btn-modal-munch text-white" style="background: #27ae60;">PESAN LAGI</a>
+        </div>
+    </div>
+  {% endif %}
+
+  <form method="POST">
+    {% csrf_token %}
+
+    <div class="row g-4">
+      {% for menu in menus %}
+      <div class="col-6 col-md-4 col-lg-3">
+        <div class="card card-menu h-100 shadow-sm border-0">
+          <div class="img-container">
+            <span class="price-badge">Rp {{ menu.harga }}</span>
+            {% if menu.gambar %}
+            <img src="/static/{{ menu.gambar }}" class="menu-img" alt="{{ menu.nama }}" onerror="this.onerror=null;this.src='https://placehold.co/400?text=Food';">
+            {% else %}
+            <div class="d-flex align-items-center justify-content-center h-100 text-muted"><i class="bi bi-image-alt fs-1 opacity-25"></i></div>
+            {% endif %}
+          </div>
+          <div class="card-body d-flex flex-column p-4">
+            <h5 class="fw-bold text-dark mb-1">{{ menu.nama }}</h5>
+            <div class="mt-auto">
+              <div class="input-group">
+                <span class="input-group-text bg-white border-0 small text-muted">QTY</span>
+                <input type="number" name="menu_{{ menu.id }}" class="form-control qty-input text-center" value="0" min="0">
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+      {% endfor %}
+    </div>
+
+    <div class="text-center mt-5 mb-5">
+      <input type="checkbox" id="confirm-toggle">
+      
+      <label for="confirm-toggle" class="btn-checkout text-white shadow fw-bold">
+        <i class="bi bi-cart-check-fill me-2"></i> Konfirmasi Pesanan
+      </label>
+
+      <div class="munch-overlay confirm-overlay">
+          <div class="munch-box">
+              <h1 style="font-weight: 900; letter-spacing: -2px; color: #212529;">YAKIN BOS? 🔥</h1>
+              <p class="fw-bold text-muted mb-4">Pesanan bakal langsung masuk dapur!</p>
+              <div class="d-flex gap-3">
+                  <a href="/" class="btn-modal-munch bg-light text-dark w-50">BALIK</a>
+                  
+                  <button type="submit" class="btn-modal-munch bg-danger text-white w-50">GAS!</button>
+              </div>
+          </div>
+      </div>
+    </div>
+  </form>
+</div>
+
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.0/font/bootstrap-icons.css"/>
+<script src="{% static 'path/ke/js/bootstrap.bundle.min.js' %}"></script>
+{% endblock %}

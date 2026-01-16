@@ -1,0 +1,108 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Login | MUNCHBOX ADMIN</title>
+    <link rel="stylesheet" href="{% static 'css/bootstrap.min.css' %}">
+    <style>
+        body {
+            background-color: #dc3545; /* Background Merah khas MUNCHBOX */
+            height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-family: 'Inter', sans-serif;
+        }
+        .login-card {
+            width: 100%;
+            max-width: 400px;
+            background: white;
+            border: 4px solid #212529;
+            box-shadow: 12px 12px 0px #212529; /* Neobrutalism Style */
+            padding: 30px;
+        }
+        .brand-text {
+            font-weight: 900;
+            font-size: 2.2rem;
+            letter-spacing: -2px;
+            text-align: center;
+            margin-bottom: 20px;
+            color: #212529;
+        }
+        .form-control {
+            border: 2px solid #212529;
+            border-radius: 0;
+            padding: 12px;
+            font-weight: bold;
+        }
+        .form-control:focus {
+            box-shadow: none;
+            border-color: #ffc107;
+        }
+        .btn-login {
+            background-color: #212529;
+            color: white;
+            border: none;
+            border-radius: 0;
+            font-weight: 900;
+            padding: 15px;
+            letter-spacing: 1px;
+            transition: 0.2s;
+            width: 100%;
+        }
+        .btn-login:hover {
+            background-color: #ffc107;
+            color: #212529;
+            transform: translate(-3px, -3px);
+            box-shadow: 5px 5px 0px #212529;
+        }
+        .error-msg {
+            background: #212529;
+            color: #ffc107;
+            padding: 10px;
+            font-weight: bold;
+            text-align: center;
+            margin-bottom: 20px;
+            font-size: 0.8rem;
+        }
+    </style>
+</head>
+<body>
+
+<div class="login-card">
+    <div class="brand-text">
+        🔥 MUNCH<span class="text-danger">BOX</span>
+        <div style="font-size: 0.9rem; letter-spacing: 2px; color: #666;">STAFF ONLY</div>
+    </div>
+
+    {% if messages %}
+        {% for message in messages %}
+            <div class="error-msg">{{ message|upper }}</div>
+        {% endfor %}
+    {% endif %}
+
+    <form method="POST">
+        {% csrf_token %}
+        <div class="mb-3">
+            <label class="fw-bold mb-1">ID PEGAWAI / USERNAME</label>
+            <input type="text" name="username" class="form-control" placeholder="ENTER ID" required>
+        </div>
+        <div class="mb-4">
+            <label class="fw-bold mb-1">PASSWORD</label>
+            <input type="password" name="password" class="form-control" placeholder="••••••••" required>
+        </div>
+        
+        <button type="submit" class="btn btn-login">
+            ACCESS TERMINAL →
+        </button>
+    </form>
+
+    <div class="text-center mt-4">
+        <a href="{% url 'index' %}" class="text-muted fw-bold text-decoration-none small">← BACK TO SHOP</a>
+    </div>
+</div>
+
+</body>
+</html>

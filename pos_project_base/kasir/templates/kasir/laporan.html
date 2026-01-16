@@ -1,0 +1,143 @@
+{% extends 'kasir/base.html' %}
+
+{% block content %}
+<style>
+    :root {
+        --glass-bg: rgba(255, 255, 255, 0.7);
+        --accent-color: #6366f1; /* Indigo Modern */
+    }
+
+    body { background-color: #f3f4f6; }
+
+    /* Header Mewah */
+    .dashboard-banner {
+        background: linear-gradient(45deg, #1e293b, #334155);
+        border-radius: 20px;
+        padding: 30px;
+        color: white;
+        box-shadow: 0 10px 20px rgba(0,0,0,0.1);
+        margin-bottom: 30px;
+    }
+
+    /* List Card Modern (Pengganti Tabel) */
+    .trx-card {
+        background: var(--glass-bg);
+        backdrop-filter: blur(10px);
+        border: 1px solid rgba(255,255,255,0.3);
+        border-radius: 16px;
+        transition: all 0.3s ease;
+        margin-bottom: 15px;
+    }
+
+    .trx-card:hover {
+        transform: scale(1.01);
+        background: #ffffff;
+        box-shadow: 0 15px 30px rgba(0,0,0,0.08);
+    }
+
+    /* Icon Status */
+    .status-circle {
+        width: 45px;
+        height: 45px;
+        border-radius: 12px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        background: rgba(99, 102, 241, 0.1);
+        color: var(--accent-color);
+        font-weight: bold;
+    }
+
+    /* Badge Menu */
+    .menu-pill {
+        background: #f8fafc;
+        border: 1px solid #e2e8f0;
+        border-radius: 8px;
+        padding: 4px 12px;
+        margin-right: 5px;
+        font-size: 0.8rem;
+        color: #475569;
+        display: inline-block;
+    }
+
+    /* Price Label */
+    .price-tag {
+        font-size: 1.2rem;
+        font-weight: 800;
+        color: #10b981; /* Emerald Green */
+    }
+
+    /* Print Hidden */
+    @media print {
+        .no-print { display: none; }
+        .trx-card { border: 1px solid #eee; box-shadow: none; }
+    }
+</style>
+
+<div class="container py-4">
+    <div class="dashboard-banner d-flex justify-content-between align-items-center">
+        <div>
+            <span class="badge bg-primary mb-2">Internal Report</span>
+            <h2 class="fw-extrabold mb-0">Analytics Penjualan</h2>
+        </div>
+        <div class="no-print">
+            <button class="btn btn-light rounded-pill px-4" onclick="window.print()">
+                <i class="fas fa-file-export me-2"></i>Export
+            </button>
+        </div>
+    </div>
+
+    <div class="row mb-4">
+        <div class="col-6 col-md-3">
+            <small class="text-muted d-block">Volume Transaksi</small>
+            <h4 class="fw-bold">{{ transaksi.count }} Pesanan</h4>
+        </div>
+    </div>
+
+    <div class="d-none d-md-flex row px-4 mb-2 text-muted small fw-bold text-uppercase">
+        <div class="col-md-2">ID & Waktu</div>
+        <div class="col-md-6">Detail Pesanan</div>
+        <div class="col-md-4 text-end">Nominal</div>
+    </div>
+
+    {% for t in transaksi %}
+    <div class="trx-card p-3 p-md-4">
+        <div class="row align-items-center">
+            <div class="col-md-2 mb-3 mb-md-0">
+                <div class="d-flex align-items-center">
+                    <div class="status-circle me-3">
+                        {{ forloop.counter }}
+                    </div>
+                    <div>
+                        <div class="fw-bold text-dark">#{{ t.id }}</div>
+                        <small class="text-muted small">{{ t.tanggal|date:"H:i" }} | {{ t.tanggal|date:"d M" }}</small>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-md-6 mb-3 mb-md-0">
+                <div class="d-flex flex-wrap gap-2">
+                    {% for detail in t.detailtransaksi_set.all %}
+                    <div class="menu-pill">
+                        <span class="text-primary fw-bold">{{ detail.jumlah }}x</span> {{ detail.menu.nama }}
+                    </div>
+                    {% endfor %}
+                </div>
+            </div>
+
+            <div class="col-md-4 text-md-end">
+                <div class="text-muted small">Total Pembayaran</div>
+                <div class="price-tag">Rp {{ t.total_bayar }}</div>
+            </div>
+        </div>
+    </div>
+    {% empty %}
+    <div class="text-center py-5">
+        <img src="https://cdn-icons-png.flaticon.com/512/7486/7486744.png" width="100" class="opacity-25 mb-3">
+        <p class="text-muted">Data transaksi masih kosong hari ini.</p>
+    </div>
+    {% endfor %}
+</div>
+
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+{% endblock %}
